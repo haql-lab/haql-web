@@ -36,6 +36,9 @@ col1, col2 = st.columns(2)
 if run:
     with st.spinner(f"Training PINN for {epochs} epochs..."):
         t0 = time.time()
+        p_df = s_df = None
+        inj_p = prod_p = inj_sg = prod_sg = None
+
         with tempfile.TemporaryDirectory() as tmp:
             field_csv = os.path.join(tmp, "field.csv")
             cmd = [
@@ -58,63 +61,51 @@ if run:
                                     timeout=600, cwd=tmp)
             elapsed = time.time() - t0
 
+            if result.returncode == 0:
+                for line in result.stdout.split("\n"):
+                    if "Injector" in line and "|" in line:
+                        parts = [p.strip() for p in line.split("|") if p.strip()]
+                        if len(parts) >= 2: inj_p = parts[1]
+                        if len(parts) >= 3: inj_sg = parts[2].replace("%", "")
+                    if "Producer" in line and "|" in line:
+                        parts = [p.strip() for p in line.split("|") if p.strip()]
+                        if len(parts) >= 2: prod_p = parts[1]
+                        if len(parts) >= 3: prod_sg = parts[2].replace("%", "")
+
+                if os.path.exists(field_csv):
+                    df = pd.read_csv(field_csv, header=None, names=["x", "y", "pressure", "sg"])
+                    n = int(np.sqrt(len(df)))
+                    if n * n == len(df):
+                        P = df["pressure"].values.reshape(n, n)
+                        S = df["sg"].values.reshape(n, n)
+                        p_df, s_df = P, S
+
+        # tempdir deleted — do all rendering outside
         if result.returncode != 0:
             st.error(f"haql-rs failed (rc={result.returncode})")
-            with st.expander("Stderr"):
-                st.code(result.stderr)
-            with st.expander("Stdout"):
-                st.code(result.stdout)
+            with st.expander("Stderr"): st.code(result.stderr)
+            with st.expander("Stdout"): st.code(result.stdout)
         else:
             st.success(f"Done in {elapsed:.1f}s")
 
-            # Parse well results from stdout
-            inj_p = prod_p = inj_sg = prod_sg = None
-            for line in result.stdout.split("\n"):
-                if "Injector" in line and "|" in line:
-                    parts = [p.strip() for p in line.split("|") if p.strip()]
-                    if len(parts) >= 2:
-                        inj_p = parts[1]
-                    if len(parts) >= 3:
-                        inj_sg = parts[2].replace("%", "")
-                if "Producer" in line and "|" in line:
-                    parts = [p.strip() for p in line.split("|") if p.strip()]
-                    if len(parts) >= 2:
-                        prod_p = parts[1]
-                    if len(parts) >= 3:
-                        prod_sg = parts[2].replace("%", "")
+            if p_df is not None:
+                with col1:
+                    st.subheader("Pressure Field (psi)")
+                    import plotly.express as px
+                    fig = px.imshow(p_df, origin="lower", aspect="equal",
+                                    color_continuous_scale="viridis",
+                                    labels=dict(x="x", y="y", color="psi"))
+                    fig.update_layout(height=500)
+                    st.plotly_chart(fig, use_container_width=True)
 
-            # Read field grid  
-            p_df = s_df = None
-            if os.path.exists(field_csv):
-                df = pd.read_csv(field_csv, header=None, names=["x", "y", "pressure", "sg"])
-                n = int(np.sqrt(len(df)))
-                if n * n == len(df):
-                    P = df["pressure"].values.reshape(n, n)
-                    S = df["sg"].values.reshape(n, n)
-
-                    with col1:
-                        st.subheader("Pressure Field (psi)")
-                        try:
-                            import plotly.express as px
-                            fig = px.imshow(P, origin="lower", aspect="equal",
-                                            color_continuous_scale="viridis",
-                                            labels=dict(x="x", y="y", color="psi"))
-                            fig.update_layout(height=500)
-                            st.plotly_chart(fig, use_container_width=True)
-                        except ImportError:
-                            st.line_chart(pd.DataFrame(P))
-
-                    with col2:
-                        st.subheader("Gas Saturation")
-                        try:
-                            import plotly.express as px
-                            fig = px.imshow(S, origin="lower", aspect="equal",
-                                            color_continuous_scale="rdylbu",
-                                            labels=dict(x="x", y="y", color="Sg"))
-                            fig.update_layout(height=500)
-                            st.plotly_chart(fig, use_container_width=True)
-                        except ImportError:
-                            st.line_chart(pd.DataFrame(S))
+                with col2:
+                    st.subheader("Gas Saturation")
+                    import plotly.express as px
+                    fig = px.imshow(s_df, origin="lower", aspect="equal",
+                                    color_continuous_scale="rdylbu",
+                                    labels=dict(x="x", y="y", color="Sg"))
+                    fig.update_layout(height=500)
+                    st.plotly_chart(fig, use_container_width=True)
 
             st.subheader("Well Results")
             st.dataframe({
