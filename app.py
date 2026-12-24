@@ -7,7 +7,7 @@ import time
 import tempfile
 from pathlib import Path
 
-HAQL_BIN = os.environ.get("HAQL_BIN", str(Path.home() / "Desktop" / "haql" / "build" / "src" / "haql-rs"))
+HAQL_BIN = os.environ.get("HAQL_BIN", str(Path.home() / "Desktop" / "workspace" / "haql" / "build" / "src" / "haql-rs"))
 
 st.set_page_config(page_title="haql-web", layout="wide")
 st.title("haql-web — No-Code Reservoir Simulation")

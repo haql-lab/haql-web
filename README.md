@@ -1,6 +1,6 @@
 # haql-web — No-Code Reservoir Simulation
 
-Web interface for [haql](https://github.com/No1MLEngineer/haql), the physics-informed neural network reservoir simulator. Adjust porosity, permeability, well rates — no Python or C++ required.
+Web interface for [haql](https://github.com/haql-lab/haql), the physics-informed neural network reservoir simulator. Adjust porosity, permeability, well rates — no Python or C++ required.
 
 ## Quick Start
 
@@ -42,5 +42,9 @@ Opens at `http://localhost:8501`.
 ## Repository
 
 ```
-No1MLEngineer/haql-web (private)
+haql-lab/haql-web
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
