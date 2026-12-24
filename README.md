@@ -6,10 +6,10 @@ Web interface for [haql](https://github.com/haql-lab/haql), the physics-informed
 
 ```bash
 # Install
-pip install streamlit plotly pandas numpy
+pip install haql-web
 
-# Run
-HAQL_BIN=~/Desktop/haql/build/src/haql-rs streamlit run app.py
+# Run (HAQL_BIN points at a compiled haql-rs binary)
+HAQL_BIN=/path/to/haql-rs haql-web
 ```
 
 Opens at `http://localhost:8501`.
@@ -35,8 +35,8 @@ Opens at `http://localhost:8501`.
 
 ## Requirements
 
-- haql-rs compiled (C++20)
-- Python 3.10+
+- haql-rs compiled (C++20) — set `HAQL_BIN` if it is not on `PATH`
+- Python 3.9+
 - streamlit, plotly, pandas, numpy
 
 ## Repository

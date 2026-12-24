@@ -29,13 +29,16 @@ dependencies = [
   "plotly>=5.0",
 ]
 
+[project.scripts]
+haql-web = "haql_web:main"
+
 [project.urls]
 Homepage = "https://github.com/haql-lab/haql-web"
 Repository = "https://github.com/haql-lab/haql-web"
 Issues = "https://github.com/haql-lab/haql-web/issues"
 
 [tool.hatch.build.targets.wheel]
-only-include = ["app.py"]
+only-include = ["app.py", "haql_web.py"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/app.py", "/README.md", "/LICENSE"]
+include = ["/app.py", "/haql_web.py", "/README.md", "/LICENSE"]
